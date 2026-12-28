@@ -1,0 +1,14 @@
+// ERR-9 — an API error's words are the dictionary's entry for its code, in the
+// reader's locale. A literal string in the catch is one language only and a
+// second wording for the same failure, and it stops following the dictionary
+// the day the entry changes.
+`try { $body } catch ($error) { $handler }` where {
+  $handler <: contains `$report($message)` where {
+    $report <: r"(?:toast\.\w+|setError|setErrorMessage|showError|notify\.\w+|setMessage)",
+    $message <: or { r"^['\"].+", r"^`.+" }
+  },
+  register_diagnostic(
+    span = $message,
+    message = "ERR-9: show the error's translated text, `errorText(error)`. A literal here is one language only and a second wording for its code."
+  )
+}

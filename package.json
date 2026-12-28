@@ -1,0 +1,80 @@
+{
+	"license": "MIT",
+	"name": "@turystack/frontend-config",
+	"description": "Shared biome, TypeScript and Vitest config for turystack web apps.",
+	"private": false,
+	"version": "1.8.0",
+	"packageManager": "pnpm@10.12.3",
+	"sideEffects": false,
+	"exports": {
+		"./biome": "./biome.json",
+		"./tsconfig.web": "./tsconfig.web.json",
+		"./tsconfig.web.json": "./tsconfig.web.json",
+		"./vite": {
+			"types": "./vite.base.d.ts",
+			"default": "./vite.base.js"
+		},
+		"./vitest": {
+			"types": "./vitest.base.d.ts",
+			"default": "./vitest.base.js"
+		}
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"engines": {
+		"node": ">=20"
+	},
+	"files": [
+		"biome.json",
+		"plugins",
+		"tsconfig.web.json",
+		"vite.base.d.ts",
+		"vite.base.js",
+		"vitest.base.d.ts",
+		"vitest.base.js",
+		"vitest.setup.js"
+	],
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/turystack/frontend-config.git"
+	},
+	"scripts": {
+		"check:baseline": "node scripts/check-baseline.mjs",
+		"check:fixtures": "node scripts/check-fixtures.mjs",
+		"check:types": "tsc -p tsconfig.json",
+		"check:web-build": "node scripts/check-web-build.mjs"
+	},
+	"dependencies": {
+		"@turystack/config": "^1.2.0"
+	},
+	"peerDependencies": {
+		"@testing-library/react": ">=16",
+		"vite": "^8.0.0"
+	},
+	"peerDependenciesMeta": {
+		"@testing-library/react": {
+			"optional": true
+		},
+		"vite": {
+			"optional": true
+		}
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.5.4",
+		"@types/node": "^24.0.0",
+		"typescript": "^7.0.2",
+		"vite": "^8.1.5",
+		"vitest": "^4.1.10"
+	},
+	"turystack": {
+		"catalog": {
+			"level": "always",
+			"area": "Project, deploy and quality",
+			"purpose": "Format, lint, types and test setup of the web",
+			"useWhen": "Every web app",
+			"instead": "A rule of the project over the shared ones",
+			"requires": "Nothing"
+		}
+	}
+}

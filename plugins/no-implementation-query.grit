@@ -1,0 +1,20 @@
+// TST-5 / TST-1 — a test queries by role and accessible name.
+//
+// `querySelector` binds the test to the DOM structure, so a refactor that keeps
+// behaviour identical breaks it — and the test that fails most often is the one
+// people stop trusting.
+//
+// The typed call `querySelector<HTMLElement>(…)` is a different node shape —
+// the type arguments sit between the callee and the arguments — so it needs its
+// own arm, or the commonest form in a TypeScript test slips through.
+or {
+  `$container.querySelector($selector)`,
+  `$container.querySelector<$type>($selector)`,
+  `$container.querySelectorAll($selector)`,
+  `$container.querySelectorAll<$type>($selector)`
+} where {
+  register_diagnostic(
+    span = $selector,
+    message = "TST-5: query by role and accessible name — a selector asserts structure, not behaviour."
+  )
+}

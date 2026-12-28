@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  # Called by publish.yml, so nothing reaches npm without this passing.
+  workflow_call:
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      # This package restates @turystack/config rather than extending it: Biome
+      # ignores a nested `extends` silently, so a chain through a shared package
+      # applies nothing and reports nothing. Restating drifts, so it is compared.
+      - name: Baseline Agreement
+        run: pnpm check:baseline
+
+      # Every GritQL rule ships a pair — one file that must produce its
+      # diagnostic, one that must produce none. The pair is what stops a rule
+      # from silently catching nothing after the code around it changes, which
+      # is the failure mode a rule written from one example always has.
+      - name: Rule Fixtures
+        run: pnpm check:fixtures
+        env:
+          BIOME: ./node_modules/.bin/biome

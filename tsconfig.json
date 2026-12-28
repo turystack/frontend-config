@@ -1,0 +1,24 @@
+{
+	"$schema": "https://json.schemastore.org/tsconfig",
+	"extends": "@turystack/config/tsconfig.base.json",
+	"compilerOptions": {
+		"lib": [
+			"ES2022",
+			"DOM",
+			"DOM.Iterable"
+		],
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"noEmit": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"skipLibCheck": false,
+		"target": "ES2022",
+		"types": [],
+		"verbatimModuleSyntax": true
+	},
+	"include": [
+		"vite.base.d.ts",
+		"vitest.base.d.ts"
+	]
+}

@@ -1,0 +1,58 @@
+// CMP-L1 / RTE-L1 — named exports always.
+//
+// A default export is renamed silently at every import site, so the same
+// component travels under three names and no search finds all of them. It also
+// breaks the barrel: `export *` cannot re-export a default.
+//
+// Every form is caught, whatever its line count: `export default <expression>`,
+// `export default function/async function/class/interface …`, a specifier that
+// exports under the name `default`, bare or quoted (`export { x as default }`,
+// `export { x as "default" }`, `export { default } from '…'`,
+// `export { y as default } from '…'`), `export * as default from '…'` (a
+// comment between the words included) and TypeScript's `export = x`. Matched
+// on Biome's node kinds, with a regex only to read the exported name:
+// the old one-line regex let `export default {\n…` and
+// `export default function X() {\n…` through.
+//
+// Scope — a file is judged only when its path has a `src` directory segment.
+// Biome hands the plugin an absolute path, so in a checkout under `~/src/`
+// every file of the project is judged, `scripts/` and the app root included;
+// that is why the tool configs are spared by name, not by sitting outside
+// `src`. Spared inside that scope:
+//   - `src/i18n/**` — the TXT-1 dictionaries, which the message loader imports
+//     as defaults;
+//   - a file named `<name>.config.<js|ts|mjs|mts|cjs|cts|jsx|tsx>`
+//     (`vite.config.ts`, `vitest.e2e.config.ts`, `kubb.config.ts`, …) — each
+//     tool reads its config's default export; `.config.` in the middle of a
+//     name (`orders.config.service.ts`) is not spared;
+//   - a story file (`*.stories.ts`/`.tsx`) — Storybook reads its default
+//     `meta`.
+// An app has no `src/api/` (API-9): the transport is Kubb's own client,
+// bundled into `src/~sdk/`, which Biome never reads, and configured from
+// `main.tsx` with `configureSdkClient`, a named export of the project's
+// `packages/web-ui` (`@<scope>/web-ui/client`), so no file of the app is
+// spared for the transport.
+//
+// Verified against fixtures/{fail,pass}/no-default-export/.
+or {
+  JsExportDefaultDeclarationClause(),
+  JsExportDefaultExpressionClause(),
+  or {
+    JsExportNamedSpecifier(),
+    JsExportNamedShorthandSpecifier(),
+    JsExportNamedFromSpecifier()
+  } as $specifier where { $specifier <: r"(?s)(?:.*[\s/])?[\"']?default[\"']?" },
+  JsExportFromClause() as $namespace where {
+    $namespace <: r"(?s)\*\s*as(?:\s|/\*.*?\*/)+[\"']?default[\"']?\s+from\b.*"
+  },
+  TsExportAssignmentClause()
+} as $node where {
+  $filename <: r"(?:.*[/\\])?src[/\\].*",
+  not $filename <: r"(?:.*[/\\])?src[/\\]i18n[/\\].*",
+  not $filename <: r"(?:.*[/\\])?[^/\\]+\.config\.[cm]?[jt]sx?",
+  not $filename <: r"(?:.*[/\\])?[^/\\]*\.stories\.tsx?",
+  register_diagnostic(
+    span = $node,
+    message = "CMP-L1: named export always — a default is renamed silently at every call site."
+  )
+}

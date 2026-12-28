@@ -1,0 +1,19 @@
+// PRM-1 — a conditional action goes through the `Protected` primitive.
+//
+// An inline check is a decision nobody can change centrally: the day denial
+// stops hiding and starts rendering inert with a reason, every one of them has
+// to be found — and the ones missed keep hiding.
+//
+// Only a permission check: the list is named as one (`permissions`, `grants`,
+// `scopes`, `roles`…) or the value looked up is a permission (`PERMISSION.…`,
+// `'console:role.read'`). A text search — `name.includes(term)` — is not one.
+`$permissions.includes($id)` where {
+  or {
+    $permissions <: r"(?is).*(?:permission|grant|scope|abilit|role|access).*",
+    $id <: r"(?s).*(?:PERMISSION|['\"`][a-z][a-z0-9_-]*:[a-z0-9_.-]+['\"`]).*"
+  },
+  register_diagnostic(
+    span = $permissions,
+    message = "PRM-1: wrap the action in Protected — an inline check cannot be changed centrally."
+  )
+}
