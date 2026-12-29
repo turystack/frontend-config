@@ -4,7 +4,11 @@
 //
 // Type members do not bind through a snippet, so the node is matched by regex:
 // a prop whose type is two or more string literals joined by `|`.
-$node where {
+or {
+  TsPropertySignatureTypeMember(),
+  JsFormalParameter(),
+  JsPropertyClassMember()
+} as $node where {
   $node <: r"\w+\??:\s*'[^']+'(?:\s*\|\s*'[^']+')+",
   register_diagnostic(
     span = $node,

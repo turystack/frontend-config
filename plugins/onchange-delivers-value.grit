@@ -5,7 +5,11 @@
 //
 // A Grit regex matches the *whole* node, so the pattern spans the entire
 // property signature rather than a fragment of it.
-$node where {
+or {
+  TsPropertySignatureTypeMember(),
+  JsFormalParameter(),
+  JsPropertyClassMember()
+} as $node where {
   $node <: r"on[A-Z]\w*\??:\s*\(\s*\w+\s*:\s*(?:React\.)?(?:Change|Form|Mouse|Keyboard|Pointer|Focus)Event[\s\S]*",
   register_diagnostic(
     span = $node,
