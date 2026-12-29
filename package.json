@@ -3,7 +3,7 @@
 	"name": "@turystack/frontend-config",
 	"description": "Shared biome, TypeScript and Vitest config for turystack web apps.",
 	"private": false,
-	"version": "1.8.1",
+	"version": "1.8.2",
 	"packageManager": "pnpm@10.12.3",
 	"sideEffects": false,
 	"exports": {
